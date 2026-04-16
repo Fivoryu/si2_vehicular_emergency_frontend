@@ -1,0 +1,230 @@
+:host {
+  display: block;
+}
+
+.menu-shell {
+  position: sticky;
+  top: 1rem;
+  z-index: 20;
+}
+
+.menu-link {
+  position: relative;
+  border-radius: 9999px;
+  padding: 0.5rem 0.9rem;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.menu-link:hover {
+  transform: translateY(-1px);
+  background: rgba(28, 25, 23, 0.06);
+  color: #1c1917;
+  box-shadow: 0 8px 18px rgba(28, 25, 23, 0.08);
+}
+
+.menu-link::after {
+  content: '';
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.25rem;
+  left: 0.9rem;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #f97316, #0ea5e9);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.22s ease;
+}
+
+.menu-link:hover::after,
+.menu-link-active::after {
+  transform: scaleX(1);
+}
+
+.menu-link-active {
+  background: rgba(28, 25, 23, 0.08);
+  color: #1c1917;
+}
+
+.dashboard-nav {
+  border-radius: 1rem;
+  padding: 0.9rem 1rem;
+  text-align: left;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.dashboard-nav:hover {
+  transform: translateX(3px);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.dashboard-nav-active {
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.22), rgba(14, 165, 233, 0.18));
+  color: #fff;
+}
+
+.dashboard-shell {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.dashboard-sidebar {
+  align-self: start;
+  overflow: hidden;
+  transition:
+    width 0.22s ease,
+    padding 0.22s ease,
+    border-radius 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.dashboard-sidebar-collapsed {
+  padding-right: 1rem;
+  padding-left: 1rem;
+}
+
+.dashboard-nav-collapsed {
+  padding-right: 0.7rem;
+  padding-left: 0.7rem;
+  text-align: center;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+}
+
+.sidebar-content {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+  max-height: calc(100vh - 280px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 0.5rem;
+}
+
+.sidebar-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-content::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 9999px;
+}
+
+.sidebar-content::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 9999px;
+  transition: background 0.2s ease;
+}
+
+.sidebar-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.sidebar-content.hidden {
+  visibility: hidden;
+  opacity: 0;
+  max-height: 0;
+  transition: opacity 0.22s ease, visibility 0.22s ease, max-height 0.22s ease;
+  overflow: hidden;
+}
+
+.sidebar-nav-label {
+  margin-top: 1.5rem;
+  padding: 0 0.25rem;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.36);
+  transition: text-align 0.22s ease;
+}
+
+.sidebar-nav-label.centered {
+  text-align: center;
+}
+
+.sidebar-toggle {
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0.5rem 0.9rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.sidebar-toggle:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sidebar-header.collapsed {
+  justify-content: center;
+  gap: 0;
+}
+
+.sidebar-header.expanded {
+  justify-content: space-between;
+}
+
+.dashboard-quick-link {
+  border-radius: 0.9rem;
+  padding: 0.8rem 0.9rem;
+  text-align: left;
+  color: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.04);
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.dashboard-quick-link:hover {
+  transform: translateX(3px);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+@media (min-width: 1024px) {
+  .dashboard-shell {
+    grid-template-columns: 248px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .dashboard-shell-collapsed {
+    grid-template-columns: 92px minmax(0, 1fr);
+  }
+
+  .dashboard-sidebar {
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+
+@media (max-width: 1023px) {
+  .sidebar-toggle {
+    width: 100%;
+  }
+}

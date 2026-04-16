@@ -1,0 +1,622 @@
+<main class="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(249,115,22,0.18),_transparent_26%),radial-gradient(circle_at_bottom_right,_rgba(14,165,233,0.14),_transparent_24%),linear-gradient(180deg,_#fffdf8_0%,_#f5f5f4_46%,_#f8fafc_100%)] text-stone-800">
+  <div class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+    <header *ngIf="!canAccessDashboard" class="menu-shell mb-6 rounded-[2rem] border border-white/70 bg-white/85 px-5 py-4 shadow-[0_20px_60px_rgba(28,25,23,0.08)] backdrop-blur sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" (click)="goToLanding()" class="text-left text-lg font-semibold text-stone-900">Asistencia Vehicular</button>
+        <nav class="flex flex-wrap items-center gap-1 text-sm text-stone-600">
+          <button type="button" class="menu-link" [class.menu-link-active]="screen === 'landing'" (click)="goToLanding()">Inicio</button>
+          <button type="button" class="menu-link" [class.menu-link-active]="screen === 'auth' && authView === 'login'" (click)="goToAuth('login')">Iniciar sesión</button>
+          <button type="button" class="menu-link" [class.menu-link-active]="screen === 'auth' && authView === 'register' && registerType === 'client'" (click)="goToAuthClient()">Registrar cliente</button>
+          <button type="button" class="menu-link" [class.menu-link-active]="screen === 'auth' && authView === 'register' && registerType === 'workshop'" (click)="goToAuthWorkshop()">Registrar taller</button>
+        </nav>
+      </div>
+    </header>
+
+    <section *ngIf="screen === 'landing'" id="inicio" class="mb-8 grid gap-5 rounded-[2rem] border border-amber-100 bg-[linear-gradient(135deg,_rgba(255,247,237,0.98),_rgba(255,255,255,0.92))] p-6 shadow-[0_30px_80px_rgba(249,115,22,0.10)] sm:p-8 lg:grid-cols-[1.2fr_0.8fr]">
+      <div>
+        <p class="inline-flex rounded-full border border-amber-200 bg-white/80 px-3 py-1 text-xs uppercase tracking-[0.18em] text-amber-700">
+          Plataforma inteligente para talleres
+        </p>
+        <h1 class="mt-4 text-3xl font-semibold tracking-tight text-stone-950 sm:text-5xl">
+          Responde emergencias vehiculares con una experiencia clara, rápida y confiable.
+        </h1>
+        <p class="mt-4 max-w-2xl text-base leading-8 text-stone-600">
+          Registra tu taller, recibe solicitudes con contexto útil y organiza la atención desde una sola pantalla, sin pasos técnicos ni formularios confusos.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <button type="button" (click)="goToAuth('register')" class="rounded-2xl bg-stone-950 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-stone-950/15 transition hover:-translate-y-0.5 hover:bg-stone-800">Registrar taller</button>
+          <button type="button" (click)="goToAuth('login')" class="rounded-2xl border border-stone-300 bg-white px-5 py-3 text-sm font-semibold text-stone-800 transition hover:-translate-y-0.5 hover:bg-stone-50">Iniciar sesión</button>
+        </div>
+      </div>
+
+      <aside class="rounded-[2rem] border border-white/80 bg-white/90 p-5 shadow-[0_20px_60px_rgba(28,25,23,0.08)]">
+        <p class="text-xs uppercase tracking-[0.18em] text-stone-400">Lo que obtienes</p>
+        <div class="mt-4 space-y-3">
+          <article class="rounded-2xl border border-stone-200 bg-stone-50 p-4">
+            <p class="font-medium text-stone-900">Solicitudes con contexto útil</p>
+            <p class="mt-1 text-sm leading-6 text-stone-600">Cada caso llega con ubicación, prioridad, datos del vehículo y evidencias para decidir mejor.</p>
+          </article>
+          <article class="rounded-2xl border border-stone-200 bg-stone-50 p-4">
+            <p class="font-medium text-stone-900">Control del servicio</p>
+            <p class="mt-1 text-sm leading-6 text-stone-600">Administra disponibilidad, estados de atención y capacidad del taller desde un solo panel.</p>
+          </article>
+          <article class="rounded-2xl border border-stone-200 bg-stone-50 p-4">
+            <p class="font-medium text-stone-900">Acceso directo al dashboard</p>
+            <p class="mt-1 text-sm leading-6 text-stone-600">Cuando te registras o inicias sesión, entras directo a tu espacio de trabajo sin volver a la portada.</p>
+          </article>
+        </div>
+      </aside>
+    </section>
+
+    <section *ngIf="screen === 'landing'" id="servicios" class="mb-8 grid gap-4 sm:grid-cols-3">
+      <article class="rounded-[1.75rem] border border-white/80 bg-white/90 p-5 text-sm text-stone-600 shadow-sm">
+        <p class="font-medium text-stone-900">Decisiones rápidas</p>
+        <p class="mt-1 leading-6">Acepta o rechaza solicitudes con información suficiente desde el primer vistazo.</p>
+      </article>
+      <article class="rounded-[1.75rem] border border-white/80 bg-white/90 p-5 text-sm text-stone-600 shadow-sm">
+        <p class="font-medium text-stone-900">Operación ordenada</p>
+        <p class="mt-1 leading-6">Controla disponibilidad, capacidad del taller y estado del servicio sin improvisar.</p>
+      </article>
+      <article class="rounded-[1.75rem] border border-white/80 bg-white/90 p-5 text-sm text-stone-600 shadow-sm">
+        <p class="font-medium text-stone-900">Seguimiento visible</p>
+        <p class="mt-1 leading-6">Consulta técnicos, métricas y solicitudes recientes en una experiencia más simple.</p>
+      </article>
+    </section>
+
+    <p *ngIf="feedback" class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+      {{ feedback }}
+    </p>
+
+    <section *ngIf="screen === 'auth'" id="acceso" class="grid gap-6 lg:grid-cols-5">
+      <article class="rounded-[2rem] border border-white/80 bg-white/95 p-6 shadow-[0_20px_60px_rgba(28,25,23,0.08)] lg:col-span-3">
+        <button type="button" (click)="goToLanding()" class="text-sm font-medium text-stone-500 transition hover:text-stone-800">
+          ← Volver al inicio
+        </button>
+        <p class="text-xs uppercase tracking-[0.18em] text-stone-400">Acceso guiado</p>
+        <h2 class="mt-2 text-2xl font-semibold tracking-tight text-stone-950">Empieza en pocos pasos</h2>
+        <p class="mt-2 text-sm leading-7 text-stone-600">Elige si ya tienes cuenta o si estás registrando tu taller por primera vez.</p>
+
+        <div class="mt-5 inline-flex rounded-2xl border border-stone-200 bg-stone-50 p-1">
+          <button
+            type="button"
+            (click)="setAuthView('login')"
+            class="rounded-xl px-4 py-2 text-sm font-medium transition"
+            [class.bg-stone-950]="authView === 'login'"
+            [class.text-white]="authView === 'login'"
+            [class.text-stone-500]="authView !== 'login'"
+          >
+            Iniciar sesión
+          </button>
+          <button
+            type="button"
+            (click)="setAuthView('register')"
+            class="rounded-xl px-4 py-2 text-sm font-medium transition"
+            [class.bg-stone-950]="authView === 'register'"
+            [class.text-white]="authView === 'register'"
+            [class.text-stone-500]="authView !== 'register'"
+          >
+            Registrarse
+          </button>
+        </div>
+
+        <div *ngIf="authView === 'register'" class="mt-3 inline-flex rounded-2xl border border-stone-200 bg-stone-50 p-1">
+          <button
+            type="button"
+            (click)="registerType = 'client'"
+            class="rounded-xl px-4 py-2 text-sm font-medium transition"
+            [class.bg-ston-950]="registerType === 'client'"
+            [class.text-white]="registerType === 'client'"
+            [class.text-stone-500]="registerType !== 'client'"
+          >
+            Como cliente
+          </button>
+          <button
+            type="button"
+            (click)="registerType = 'workshop'"
+            class="rounded-xl px-4 py-2 text-sm font-medium transition"
+            [class.bg-stone-950]="registerType === 'workshop'"
+            [class.text-white]="registerType === 'workshop'"
+            [class.text-stone-500]="registerType !== 'workshop'"
+          >
+            Como taller
+          </button>
+        </div>
+
+        <form *ngIf="authView === 'login'" class="mt-4 grid max-w-md gap-3" [formGroup]="loginForm" (ngSubmit)="login()">
+          <label class="grid gap-2">
+            <span class="text-sm font-medium text-stone-700">Correo electrónico</span>
+            <input class="rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-stone-500 focus:ring-4 focus:ring-stone-200/60" type="email" formControlName="email" placeholder="taller@correo.com" />
+          </label>
+          <label class="grid gap-2">
+            <span class="text-sm font-medium text-stone-700">Contraseña</span>
+            <input class="rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-stone-500 focus:ring-4 focus:ring-stone-200/60" type="password" formControlName="password" placeholder="Ingresa tu contraseña" />
+          </label>
+          <button class="mt-2 rounded-2xl bg-stone-950 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-stone-950/15 transition hover:-translate-y-0.5 hover:bg-stone-800" type="submit">Entrar al panel</button>
+        </form>
+
+        <form *ngIf="authView === 'register' && registerType === 'client'" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" [formGroup]="clientRegisterForm" (ngSubmit)="registerClient()">
+          <input class="rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-stone-500 focus:ring-4 focus:ring-stone-200/60" type="text" formControlName="first_name" placeholder="Nombre" />
+          <input class="rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-stone-500 focus:ring-4 focus:ring-stone-200/60" type="text" formControlName="last_name" placeholder="Apellido" />
+          <input class="rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-stone-500 focus:ring-4 focus:ring-stone-200/60 sm:col-span-2" type="email" formControlName="email" placeholder="Correo" />
+          <input class="rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-stone-500 focus:ring-4 focus:ring-stone-200/60" type="text" formControlName="phone" placeholder="Teléfono" />
+          <input class="rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-stone-500 focus:ring-4 focus:ring-stone-200/60" type="password" formControlName="password" placeholder="Contraseña" />
+          <button class="rounded-2xl bg-stone-950 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-stone-950/15 transition hover:-translate-y-0.5 hover:bg-stone-800 sm:col-span-2" type="submit">Registrar cliente</button>
+        </form>
+
+        <form *ngIf="authView === 'register' && registerType === 'workshop'" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" [formGroup]="registerForm" (ngSubmit)="registerWorkshop()">
+          <input class="rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-stone-500 focus:ring-4 focus:ring-stone-200/60" type="text" formControlName="owner_first_name" placeholder="Nombre responsable" />
+          <input class="rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-stone-500 focus:ring-4 focus:ring-stone-200/60" type="text" formControlName="owner_last_name" placeholder="Apellido responsable" />
+          <input class="rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-stone-500 focus:ring-4 focus:ring-stone-200/60 sm:col-span-2" type="email" formControlName="email" placeholder="Correo" />
+          <input class="rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-stone-500 focus:ring-4 focus:ring-stone-200/60" type="text" formControlName="phone" placeholder="Teléfono" />
+          <input class="rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-stone-500 focus:ring-4 focus:ring-stone-200/60" type="password" formControlName="password" placeholder="Contraseña" />
+          <input class="rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-stone-500 focus:ring-4 focus:ring-stone-200/60 sm:col-span-2" type="text" formControlName="trade_name" placeholder="Nombre comercial" />
+          <input class="rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-stone-500 focus:ring-4 focus:ring-stone-200/60" type="text" formControlName="city" placeholder="Ciudad" />
+          <input class="rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-stone-500 focus:ring-4 focus:ring-stone-200/60" type="number" formControlName="coverage_radius_km" placeholder="Cobertura km" />
+          <input class="rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-stone-500 focus:ring-4 focus:ring-stone-200/60 sm:col-span-2" type="text" formControlName="address" placeholder="Dirección" />
+          <input class="rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-stone-500 focus:ring-4 focus:ring-stone-200/60" type="number" formControlName="max_concurrent_capacity" placeholder="Capacidad" />
+          <label class="flex items-center gap-2 rounded-2xl border border-stone-300 bg-stone-50 px-4 py-3 text-sm text-stone-700">
+            <input type="checkbox" formControlName="serves_24h" />
+            Atiende 24 horas
+          </label>
+          <button class="rounded-2xl bg-stone-950 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-stone-950/15 transition hover:-translate-y-0.5 hover:bg-stone-800 sm:col-span-2" type="submit">Registrar taller</button>
+        </form>
+      </article>
+
+      <article class="rounded-[2rem] border border-white/80 bg-white/95 p-6 shadow-[0_20px_60px_rgba(28,25,23,0.08)] lg:col-span-2">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs uppercase tracking-[0.18em] text-stone-400">Antes de entrar</p>
+            <h2 class="mt-2 text-xl font-semibold text-stone-950">Lo que verás en tu panel</h2>
+          </div>
+          <button *ngIf="authInfo" class="rounded-xl border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100" type="button" (click)="logout()">Cerrar sesión</button>
+        </div>
+        <div class="mt-5 rounded-[1.5rem] border border-stone-200 bg-stone-50 p-5 text-sm" *ngIf="authInfo as auth; else noSession">
+          <p><span class="text-stone-500">Sesión activa:</span> {{ auth.role }}</p>
+          <p class="mt-2"><span class="text-stone-500">Usuario:</span> #{{ auth.user_id }}</p>
+          <p class="mt-2"><span class="text-stone-500">Perfil asignado:</span> {{ auth.profile_id || 'Pendiente' }}</p>
+          <p class="mt-2"><span class="text-stone-500">Permisos:</span> {{ currentPermissions.length }}</p>
+          <div class="mt-4 grid gap-3">
+            <div class="rounded-2xl bg-white px-4 py-3 text-stone-600">Solicitudes pendientes y activas.</div>
+            <div class="rounded-2xl bg-white px-4 py-3 text-stone-600">Técnicos disponibles y especialidades.</div>
+            <div class="rounded-2xl bg-white px-4 py-3 text-stone-600">Ingresos, rating y rendimiento del taller.</div>
+          </div>
+        </div>
+        <ng-template #noSession>
+          <p class="mt-5 rounded-[1.5rem] border border-dashed border-stone-300 bg-stone-50 p-5 text-sm text-stone-500">
+            Inicia sesión o registra tu taller para entrar a un dashboard separado con sidebar, métricas y gestión operativa.
+          </p>
+        </ng-template>
+      </article>
+    </section>
+
+    <section *ngIf="screen === 'dashboard' && canAccessDashboard" class="mt-8">
+      <div class="dashboard-shell" [class.dashboard-shell-collapsed]="sidebarCollapsed">
+        <aside
+          class="dashboard-sidebar rounded-[2rem] border border-stone-200 bg-[linear-gradient(180deg,_#1c1917_0%,_#292524_100%)] p-5 text-stone-100 shadow-[0_24px_80px_rgba(28,25,23,0.18)]"
+          [class.dashboard-sidebar-collapsed]="sidebarCollapsed"
+        >
+          <div class="sidebar-header" [class.collapsed]="sidebarCollapsed" [class.expanded]="!sidebarCollapsed">
+            <p *ngIf="!sidebarCollapsed" class="text-xs uppercase tracking-[0.2em] text-stone-400">Workspace</p>
+            <button type="button" class="sidebar-toggle" (click)="toggleSidebar()">
+              {{ sidebarCollapsed ? 'Expandir' : 'Reducir' }}
+            </button>
+          </div>
+
+          <div class="sidebar-content" [class.hidden]="sidebarCollapsed">
+            <div class="mt-4 rounded-[1.5rem] border border-white/10 bg-white/5 p-4">
+              <h2 class="text-2xl font-semibold">
+                {{ sidebarTitle }}
+              </h2>
+              <p class="mt-2 text-sm leading-6 text-stone-300">
+                {{ isWorkshopOwner ? (workshopProfile?.city || 'Operación activa')
+                  : isWorker ? (dashboardBootstrap?.worker_dashboard?.branch?.name || 'Sucursal asignada')
+                  : 'Operación activa' }} · {{ authInfo?.role || 'usuario' }}
+              </p>
+            </div>
+
+            <div *ngIf="isWorkshopOwner" class="mt-6 rounded-[1.5rem] border border-white/10 bg-white/5 p-4 text-sm text-stone-200">
+              <p class="font-medium text-white">Estado general</p>
+              <p class="mt-2">Pendientes: {{ metrics?.pending_incidents ?? pendingRequests.length }}</p>
+              <p class="mt-1">Activas: {{ metrics?.active_incidents ?? activeRequests.length }}</p>
+              <p class="mt-1">Técnicos disponibles: {{ availableWorkersCount }}</p>
+            </div>
+            <div *ngIf="isWorker" class="mt-6 rounded-[1.5rem] border border-white/10 bg-white/5 p-4 text-sm text-stone-200">
+              <p class="font-medium text-white">Estado operativo</p>
+              <p class="mt-2">Estado: {{ dashboardBootstrap?.worker_dashboard?.operational_status || 'Sin estado' }}</p>
+              <p class="mt-1">Sucursal: {{ dashboardBootstrap?.worker_dashboard?.branch?.name || 'No asignada' }}</p>
+              <p class="mt-1">Notificaciones: {{ dashboardBootstrap?.worker_dashboard?.unread_notifications || 0 }}</p>
+            </div>
+            <div *ngIf="isAdmin" class="mt-6 rounded-[1.5rem] border border-white/10 bg-white/5 p-4 text-sm text-stone-200">
+              <p class="font-medium text-white">Resumen plataforma</p>
+              <p class="mt-2">Cuentas: {{ dashboardBootstrap?.admin_dashboard?.total_accounts || 0 }}</p>
+              <p class="mt-1">Talleres: {{ dashboardBootstrap?.admin_dashboard?.total_workshops || 0 }}</p>
+              <p class="mt-1">Incidentes: {{ dashboardBootstrap?.admin_dashboard?.total_incidents || 0 }}</p>
+            </div>
+            <div *ngIf="isClient" class="mt-6 rounded-[1.5rem] border border-white/10 bg-white/5 p-4 text-sm text-stone-200">
+              <p class="font-medium text-white">Tu cuenta</p>
+              <p class="mt-2">Vehículos: {{ dashboardBootstrap?.client_dashboard?.vehicles?.length || 0 }}</p>
+              <p class="mt-1">Incidentes: {{ dashboardBootstrap?.client_dashboard?.incidents?.length || 0 }}</p>
+              <p class="mt-1">Notificaciones: {{ dashboardBootstrap?.client_dashboard?.unread_notifications || 0 }}</p>
+            </div>
+          </div>
+
+          <div class="sidebar-nav-label" [class.centered]="sidebarCollapsed">
+            <p>Navegación</p>
+          </div>
+          <ng-container [ngSwitch]="true">
+            <nav *ngSwitchCase="isWorkshopOwner" class="mt-6 grid gap-2">
+              <button type="button" class="dashboard-nav" [class.dashboard-nav-active]="panelView === 'overview'" [class.dashboard-nav-collapsed]="sidebarCollapsed" (click)="setPanelView('overview')">{{ sidebarCollapsed ? 'RE' : 'Resumen ejecutivo' }}</button>
+              <button type="button" class="dashboard-nav" [class.dashboard-nav-active]="panelView === 'requests'" [class.dashboard-nav-collapsed]="sidebarCollapsed" (click)="setPanelView('requests')">{{ sidebarCollapsed ? 'SP' : 'Solicitudes pendientes' }}</button>
+              <button type="button" class="dashboard-nav" [class.dashboard-nav-active]="panelView === 'team'" [class.dashboard-nav-collapsed]="sidebarCollapsed" (click)="setPanelView('team')">{{ sidebarCollapsed ? 'EC' : 'Equipo y cobertura' }}</button>
+            </nav>
+            <nav *ngSwitchCase="isWorker" class="mt-6 grid gap-2">
+              <button type="button" class="dashboard-nav" [class.dashboard-nav-active]="panelView === 'worker-overview'" [class.dashboard-nav-collapsed]="sidebarCollapsed" (click)="setPanelView('worker-overview')">{{ sidebarCollapsed ? 'RP' : 'Resumen personal' }}</button>
+              <button type="button" class="dashboard-nav" [class.dashboard-nav-active]="panelView === 'worker-incidents'" [class.dashboard-nav-collapsed]="sidebarCollapsed" (click)="setPanelView('worker-incidents')">{{ sidebarCollapsed ? 'IA' : 'Incidentes asignados' }}</button>
+            </nav>
+            <nav *ngSwitchCase="isAdmin" class="mt-6 grid gap-2">
+              <button type="button" class="dashboard-nav" [class.dashboard-nav-active]="panelView === 'admin-overview'" [class.dashboard-nav-collapsed]="sidebarCollapsed" (click)="setPanelView('admin-overview')">{{ sidebarCollapsed ? 'RP' : 'Resumen plataforma' }}</button>
+              <button type="button" class="dashboard-nav" [class.dashboard-nav-active]="panelView === 'admin-workshops'" [class.dashboard-nav-collapsed]="sidebarCollapsed" (click)="setPanelView('admin-workshops')">{{ sidebarCollapsed ? 'TS' : 'Talleres y sucursales' }}</button>
+            </nav>
+            <nav *ngSwitchCase="isClient" class="mt-6 grid gap-2">
+              <button type="button" class="dashboard-nav" [class.dashboard-nav-active]="panelView === 'client-overview'" [class.dashboard-nav-collapsed]="sidebarCollapsed" (click)="setPanelView('client-overview')">{{ sidebarCollapsed ? 'RP' : 'Resumen personal' }}</button>
+              <button type="button" class="dashboard-nav" [class.dashboard-nav-active]="panelView === 'client-vehicles'" [class.dashboard-nav-collapsed]="sidebarCollapsed" (click)="setPanelView('client-vehicles')">{{ sidebarCollapsed ? 'VI' : 'Vehículos' }}</button>
+              <button type="button" class="dashboard-nav" [class.dashboard-nav-active]="panelView === 'client-incidents'" [class.dashboard-nav-collapsed]="sidebarCollapsed" (click)="setPanelView('client-incidents')">{{ sidebarCollapsed ? 'IC' : 'Incidentes' }}</button>
+              <button type="button" class="dashboard-nav" [class.dashboard-nav-active]="panelView === 'client-evidence'" [class.dashboard-nav-collapsed]="sidebarCollapsed" (click)="setPanelView('client-evidence')">{{ sidebarCollapsed ? 'EV' : 'Evidencias' }}</button>
+            </nav>
+          </ng-container>
+
+          <div class="mt-8 grid gap-2">
+            <button type="button" class="rounded-2xl border border-white/15 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10" [class.text-xs]="sidebarCollapsed" (click)="logout()">{{ sidebarCollapsed ? 'Salir' : 'Cerrar sesión' }}</button>
+          </div>
+        </aside>
+
+        <div class="space-y-6">
+          <div class="rounded-[2rem] border border-white/80 bg-white/95 p-6 shadow-[0_20px_60px_rgba(28,25,23,0.08)]">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p class="text-xs uppercase tracking-[0.18em] text-stone-400">Panel operativo</p>
+                <h3 class="mt-2 text-2xl font-semibold text-stone-950">
+                  {{ isWorkshopOwner ? (panelView === 'overview' ? 'Visión general del taller' : panelView === 'requests' ? 'Centro de solicitudes' : 'Equipo y capacidad')
+                    : isWorker ? (panelView === 'worker-overview' ? 'Resumen del trabajador' : 'Incidentes asignados')
+                    : isAdmin ? (panelView === 'admin-overview' ? 'Resumen de la plataforma' : 'Talleres y sucursales')
+                    : (panelView === 'client-overview' ? 'Resumen del cliente' : 'Vehículos, incidentes y pagos') }}
+                </h3>
+                <p class="mt-2 max-w-2xl text-sm leading-7 text-stone-600">
+                  {{ isWorkshopOwner && panelView === 'overview'
+                    ? 'Aquí se concentran los indicadores que más importan para decidir rápido: carga operativa, ingresos, rating y atención en curso.'
+                    : isWorkshopOwner && panelView === 'requests'
+                    ? 'Revisa las emergencias pendientes y activas, acepta o rechaza solicitudes y avanza el estado del servicio.'
+                    : isWorkshopOwner
+                    ? 'Consulta técnicos, especialidades, disponibilidad y métricas que te ayuden a distribuir mejor el trabajo.'
+                    : isWorker
+                    ? 'Administra tu trabajo actual, revisa tu estado operativo y consulta los casos que tienes asignados.'
+                    : isAdmin
+                    ? 'Monitorea la salud operativa de la plataforma, talleres, sucursales e incidentes recientes.'
+                    : 'Revisa tus vehículos, el estado de tus emergencias y los pagos registrados en tu cuenta.' }}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="isWorkshopOwner && panelView === 'overview'" class="space-y-6">
+            <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+              <article class="rounded-[1.75rem] border border-white/80 bg-white/95 p-5 shadow-sm">
+                <p class="text-sm text-stone-500">Solicitudes pendientes</p>
+                <p class="mt-3 text-3xl font-semibold text-stone-950">{{ metrics?.pending_incidents ?? pendingRequests.length }}</p>
+              </article>
+              <article class="rounded-[1.75rem] border border-white/80 bg-white/95 p-5 shadow-sm">
+                <p class="text-sm text-stone-500">Solicitudes activas</p>
+                <p class="mt-3 text-3xl font-semibold text-stone-950">{{ metrics?.active_incidents ?? activeRequests.length }}</p>
+              </article>
+              <article class="rounded-[1.75rem] border border-white/80 bg-white/95 p-5 shadow-sm">
+                <p class="text-sm text-stone-500">Técnicos disponibles</p>
+                <p class="mt-3 text-3xl font-semibold text-stone-950">{{ availableWorkersCount }}</p>
+              </article>
+              <article class="rounded-[1.75rem] border border-white/80 bg-white/95 p-5 shadow-sm">
+                <p class="text-sm text-stone-500">Ingresos recientes</p>
+                <p class="mt-3 text-3xl font-semibold text-stone-950">{{ latestRevenue | number:'1.0-0' }}</p>
+              </article>
+            </div>
+
+            <div class="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
+              <article class="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+                <div class="flex items-center justify-between gap-3">
+                  <h4 class="text-base font-semibold text-stone-900">Indicadores clave</h4>
+                  <span class="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700">Actualizado en vivo</span>
+                </div>
+                <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3" *ngIf="metrics">
+                  <div class="rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm"><p class="text-stone-500">Completados hoy</p><p class="mt-2 text-lg font-semibold text-stone-900">{{ metrics.completed_today }}</p></div>
+                  <div class="rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm"><p class="text-stone-500">Rating promedio</p><p class="mt-2 text-lg font-semibold text-stone-900">{{ metrics.average_rating }}</p></div>
+                  <div class="rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm"><p class="text-stone-500">Aceptación</p><p class="mt-2 text-lg font-semibold text-stone-900">{{ metrics.acceptance_rate }}%</p></div>
+                  <div class="rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm"><p class="text-stone-500">Técnicos activos</p><p class="mt-2 text-lg font-semibold text-stone-900">{{ metrics.active_workers }}</p></div>
+                  <div class="rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm"><p class="text-stone-500">Disponibilidad</p><p class="mt-2 text-lg font-semibold text-stone-900">{{ metrics.availability_state || 'Sin estado' }}</p></div>
+                  <div class="rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm"><p class="text-stone-500">Capacidad actual</p><p class="mt-2 text-lg font-semibold text-stone-900">{{ metrics.current_capacity }}</p></div>
+                  <div class="rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm"><p class="text-stone-500">Perfil</p><p class="mt-2 text-lg font-semibold text-stone-900">{{ workshopProfile?.trade_name || 'Taller' }}</p></div>
+                  <div class="rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm"><p class="text-stone-500">Cobertura</p><p class="mt-2 text-lg font-semibold text-stone-900">{{ workshopProfile?.coverage_radius_km || 0 }} km</p></div>
+                </div>
+              </article>
+
+              <article class="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+                <h4 class="text-base font-semibold text-stone-900">Configuración rápida</h4>
+                <form class="mt-4 grid gap-3" [formGroup]="availabilityForm" (ngSubmit)="saveAvailability()">
+                  <label class="flex items-center gap-2 text-sm text-stone-700"><input type="checkbox" formControlName="is_available" /> Taller disponible</label>
+                  <input class="rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-stone-500" type="number" formControlName="max_concurrent_capacity" placeholder="Capacidad" />
+                  <button class="rounded-xl bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700" type="submit">Guardar</button>
+                </form>
+                <div class="mt-4 rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm text-stone-600" *ngIf="workshopProfile as workshop">
+                  <p>{{ workshop.trade_name }} · {{ workshop.city }}</p>
+                  <p class="mt-1">24 horas: {{ workshop.serves_24h ? 'Sí' : 'No' }}</p>
+                  <p class="mt-1">Estado: {{ workshop.availability_state || 'Sin estado' }}</p>
+                  <p class="mt-1">Acepta solicitudes: {{ workshop.accepts_requests ? 'Sí' : 'No' }}</p>
+                </div>
+              </article>
+            </div>
+
+            <div class="grid gap-6 xl:grid-cols-2">
+              <article class="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-base font-semibold text-stone-900">Pendientes por atender</h4>
+                  <button class="rounded-lg border border-stone-300 px-3 py-1 text-xs font-medium text-stone-700 hover:bg-stone-100" type="button" (click)="setPanelView('requests')">Ver todas</button>
+                </div>
+                <div class="mt-4 space-y-3" *ngIf="pendingRequests.length; else noPendingOverview">
+                  <div class="rounded-xl border border-stone-200 bg-stone-50 p-4" *ngFor="let request of pendingRequests">
+                    <div class="flex items-center justify-between gap-2">
+                      <p class="text-sm font-medium text-stone-900">{{ request.client_name }}</p>
+                      <span class="rounded-full bg-white px-2.5 py-1 text-xs text-stone-600">{{ request.priority }}</span>
+                    </div>
+                    <p class="mt-1 text-sm text-stone-600">{{ request.vehicle_label }} · {{ request.city || request.address_text }}</p>
+                  </div>
+                </div>
+                <ng-template #noPendingOverview>
+                  <p class="mt-4 text-sm text-stone-500">No hay solicitudes pendientes en este momento.</p>
+                </ng-template>
+              </article>
+
+              <article class="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+                <h4 class="text-base font-semibold text-stone-900">Servicios activos</h4>
+                <div class="mt-4 space-y-3" *ngIf="activeRequests.length; else noActiveOverview">
+                  <div class="rounded-xl border border-stone-200 bg-stone-50 p-4" *ngFor="let request of activeRequests">
+                    <div class="flex items-center justify-between gap-2">
+                      <p class="text-sm font-medium text-stone-900">#{{ request.id }} · {{ request.client_name }}</p>
+                      <span class="rounded-full bg-white px-2.5 py-1 text-xs text-stone-600">{{ request.status }}</span>
+                    </div>
+                    <p class="mt-1 text-sm text-stone-600">{{ request.assigned_worker_name || 'Sin técnico asignado' }}</p>
+                  </div>
+                </div>
+                <ng-template #noActiveOverview>
+                  <p class="mt-4 text-sm text-stone-500">Aún no hay servicios activos para mostrar.</p>
+                </ng-template>
+              </article>
+            </div>
+          </div>
+
+          <div *ngIf="isWorkshopOwner && panelView === 'requests'" class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+        <div class="mb-4 flex items-center justify-between">
+          <h3 class="text-base font-semibold text-stone-900">Solicitudes recientes</h3>
+          <button class="rounded-lg border border-stone-300 px-3 py-1 text-xs font-medium text-stone-700 hover:bg-stone-100" type="button" (click)="loadRequests()">Actualizar</button>
+        </div>
+        <div class="grid gap-3" *ngIf="visibleRequests.length; else noRequests">
+          <article class="rounded-2xl border border-stone-200 p-4" *ngFor="let request of visibleRequests">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-sm font-medium text-stone-900">#{{ request.id }} · {{ request.client_name }}</p>
+              <span class="rounded-full bg-stone-100 px-2.5 py-1 text-xs text-stone-600">{{ request.status }}</span>
+            </div>
+            <p class="mt-1 text-sm text-stone-600">{{ request.vehicle_label }} · {{ request.plate }} · {{ request.address_text || request.city }}</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button class="rounded-lg border border-stone-300 px-3 py-1 text-xs text-stone-700" type="button" (click)="viewIncident(request.id)">Detalle</button>
+              <button class="rounded-lg bg-emerald-600 px-3 py-1 text-xs text-white" type="button" (click)="decideRequest(request.id, true)">Aceptar</button>
+              <button class="rounded-lg bg-rose-600 px-3 py-1 text-xs text-white" type="button" (click)="decideRequest(request.id, false)">Rechazar</button>
+              <button class="rounded-lg border border-stone-300 px-3 py-1 text-xs text-stone-700" type="button" (click)="advanceStatus(request.id, 'en_camino')">En camino</button>
+              <button class="rounded-lg border border-stone-300 px-3 py-1 text-xs text-stone-700" type="button" (click)="advanceStatus(request.id, 'trabajando')">Trabajando</button>
+              <button class="rounded-lg border border-stone-300 px-3 py-1 text-xs text-stone-700" type="button" (click)="advanceStatus(request.id, 'finalizado')">Finalizado</button>
+            </div>
+          </article>
+        </div>
+        <ng-template #noRequests>
+          <p class="text-sm text-stone-500">No hay solicitudes por ahora.</p>
+        </ng-template>
+      </div>
+
+          <div *ngIf="isWorkshopOwner && panelView === 'team'" class="grid gap-6 lg:grid-cols-2">
+        <article class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm" *ngIf="catalog">
+          <h3 class="text-base font-semibold text-stone-900">Técnicos</h3>
+          <p class="mt-1 text-xs text-stone-500">{{ catalog.specialties.join(', ') }}</p>
+          <div class="mt-3 space-y-2">
+            <div class="rounded-xl border border-stone-200 bg-stone-50 p-3 text-sm" *ngFor="let worker of catalog.workers.slice(0, 8)">
+              <p class="font-medium text-stone-900">{{ worker.first_name }} {{ worker.last_name }}</p>
+              <p class="text-stone-600">{{ worker.main_specialty || 'Sin especialidad' }}</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+          <h3 class="text-base font-semibold text-stone-900">Métricas diarias</h3>
+          <div class="mt-3 space-y-2" *ngIf="dailyMetrics.length; else noMetrics">
+            <div class="rounded-xl border border-stone-200 bg-stone-50 p-3 text-sm" *ngFor="let metric of dailyMetrics.slice(0, 7)">
+              <p class="font-medium text-stone-900">{{ metric.metric_date }}</p>
+              <p class="text-stone-600">Incidentes: {{ metric.total_incidents }} · Ingresos: {{ metric.platform_revenue }}</p>
+            </div>
+          </div>
+          <ng-template #noMetrics>
+            <p class="text-sm text-stone-500">Sin metricas disponibles.</p>
+          </ng-template>
+        </article>
+          </div>
+
+          <article *ngIf="selectedIncident" class="mt-6 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+        <h3 class="text-base font-semibold text-stone-900">Detalle del incidente #{{ selectedIncident.id }}</h3>
+        <div class="mt-2 text-sm text-stone-600">
+          <p>{{ selectedIncident.client_name }} · {{ selectedIncident.client_phone }}</p>
+          <p>{{ selectedIncident.status }} · {{ selectedIncident.priority }}</p>
+          <p>{{ selectedIncident.address_text }}</p>
+          <p *ngIf="selectedIncident.eta_minutes !== null">ETA: {{ selectedIncident.eta_minutes }} min · Distancia: {{ selectedIncident.workshop_distance_km || 'N/D' }} km</p>
+          <p *ngIf="selectedIncident.payment_method">Pago: {{ selectedIncident.payment_method }}</p>
+        </div>
+        <div class="mt-4 grid gap-3 lg:grid-cols-2" *ngIf="selectedIncident.ai_inferences.length">
+          <div class="rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm" *ngFor="let inference of selectedIncident.ai_inferences">
+            <p class="font-medium text-stone-900">{{ inference['process_type'] }}</p>
+            <p class="mt-1 text-stone-600">{{ inference['output_summary'] }}</p>
+          </div>
+        </div>
+          </article>
+
+          <div *ngIf="isWorker && panelView === 'worker-overview'" class="grid gap-6 lg:grid-cols-3">
+            <article class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+              <p class="text-sm text-stone-500">Estado operativo</p>
+              <p class="mt-3 text-2xl font-semibold text-stone-950">{{ dashboardBootstrap?.worker_dashboard?.operational_status || 'Sin estado' }}</p>
+            </article>
+            <article class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+              <p class="text-sm text-stone-500">Incidentes asignados</p>
+              <p class="mt-3 text-2xl font-semibold text-stone-950">{{ dashboardBootstrap?.worker_dashboard?.assigned_incidents?.length || 0 }}</p>
+            </article>
+            <article class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+              <p class="text-sm text-stone-500">Rating promedio</p>
+              <p class="mt-3 text-2xl font-semibold text-stone-950">{{ dashboardBootstrap?.worker_dashboard?.average_rating || 0 }}</p>
+            </article>
+          </div>
+
+          <div *ngIf="isWorker && panelView === 'worker-incidents'" class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+            <h3 class="text-base font-semibold text-stone-900">Incidentes asignados</h3>
+            <div class="mt-4 grid gap-3">
+              <article class="rounded-2xl border border-stone-200 p-4" *ngFor="let item of dashboardBootstrap?.worker_dashboard?.assigned_incidents || []">
+                <p class="text-sm font-medium text-stone-900">{{ item['client_name'] }} · {{ item['vehicle_label'] }}</p>
+                <p class="mt-1 text-sm text-stone-600">{{ item['status'] }} · {{ item['priority'] }}</p>
+                <p class="mt-1 text-sm text-stone-500">{{ item['address_text'] }}</p>
+              </article>
+            </div>
+          </div>
+
+          <div *ngIf="isAdmin && panelView === 'admin-overview'" class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+            <article class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm"><p class="text-sm text-stone-500">Cuentas</p><p class="mt-3 text-3xl font-semibold text-stone-950">{{ dashboardBootstrap?.admin_dashboard?.total_accounts || 0 }}</p></article>
+            <article class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm"><p class="text-sm text-stone-500">Talleres</p><p class="mt-3 text-3xl font-semibold text-stone-950">{{ dashboardBootstrap?.admin_dashboard?.total_workshops || 0 }}</p></article>
+            <article class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm"><p class="text-sm text-stone-500">Trabajadores</p><p class="mt-3 text-3xl font-semibold text-stone-950">{{ dashboardBootstrap?.admin_dashboard?.total_workers || 0 }}</p></article>
+            <article class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm"><p class="text-sm text-stone-500">Ingresos plataforma</p><p class="mt-3 text-3xl font-semibold text-stone-950">{{ dashboardBootstrap?.admin_dashboard?.platform_revenue | number:'1.0-0' }}</p></article>
+            <article class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm"><p class="text-sm text-stone-500">Sesiones activas</p><p class="mt-3 text-3xl font-semibold text-stone-950">{{ dashboardBootstrap?.admin_dashboard?.active_sessions || 0 }}</p></article>
+          </div>
+
+          <div *ngIf="isAdmin && panelView === 'admin-workshops'" class="grid gap-6 lg:grid-cols-2">
+            <article class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+              <h3 class="text-base font-semibold text-stone-900">Talleres y sucursales</h3>
+              <div class="mt-4 space-y-3">
+                <div class="rounded-xl border border-stone-200 bg-stone-50 p-4" *ngFor="let workshop of dashboardBootstrap?.admin_dashboard?.workshops || []">
+                  <p class="font-medium text-stone-900">{{ workshop['trade_name'] }}</p>
+                  <p class="mt-1 text-sm text-stone-600">{{ workshop['city'] }} · Sucursales: {{ workshop['branches'] }}</p>
+                  <p class="mt-1 text-sm text-stone-500">{{ workshop['availability_state'] || 'Sin estado' }} · {{ workshop['is_admin_approved'] ? 'Aprobado' : 'Pendiente' }}</p>
+                </div>
+              </div>
+            </article>
+            <article class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+              <h3 class="text-base font-semibold text-stone-900">Incidentes recientes</h3>
+              <div class="mt-4 space-y-3">
+                <div class="rounded-xl border border-stone-200 bg-stone-50 p-4" *ngFor="let item of dashboardBootstrap?.admin_dashboard?.recent_incidents || []">
+                  <p class="font-medium text-stone-900">#{{ item['id'] }} · {{ item['client_name'] }}</p>
+                  <p class="mt-1 text-sm text-stone-600">{{ item['vehicle_label'] }} · {{ item['status'] }}</p>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div *ngIf="isClient && panelView === 'client-overview'" class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+            <article class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm"><p class="text-sm text-stone-500">Vehículos</p><p class="mt-3 text-3xl font-semibold text-stone-950">{{ dashboardBootstrap?.client_dashboard?.vehicles?.length || 0 }}</p></article>
+            <article class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm"><p class="text-sm text-stone-500">Incidentes</p><p class="mt-3 text-3xl font-semibold text-stone-950">{{ dashboardBootstrap?.client_dashboard?.incidents?.length || 0 }}</p></article>
+            <article class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm"><p class="text-sm text-stone-500">Pagos</p><p class="mt-3 text-3xl font-semibold text-stone-950">{{ dashboardBootstrap?.client_dashboard?.payments?.length || 0 }}</p></article>
+            <article class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm"><p class="text-sm text-stone-500">Notificaciones</p><p class="mt-3 text-3xl font-semibold text-stone-950">{{ dashboardBootstrap?.client_dashboard?.unread_notifications || 0 }}</p></article>
+          </div>
+
+          <div *ngIf="isClient && panelView === 'client-vehicles'" class="grid gap-6 lg:grid-cols-3">
+            <article class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm lg:col-span-2">
+              <h3 class="text-base font-semibold text-stone-900">Registrar vehículo</h3>
+              <form class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" [formGroup]="vehicleForm" (ngSubmit)="registerVehicle()">
+                <input class="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2 text-sm outline-none transition focus:border-stone-400 focus:ring-2 focus:ring-stone-200" type="text" formControlName="plate" placeholder="Placa" />
+                <input class="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2 text-sm outline-none transition focus:border-stone-400 focus:ring-2 focus:ring-stone-200" type="text" formControlName="brand" placeholder="Marca" />
+                <input class="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2 text-sm outline-none transition focus:border-stone-400 focus:ring-2 focus:ring-stone-200" type="text" formControlName="model" placeholder="Modelo" />
+                <input class="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2 text-sm outline-none transition focus:border-stone-400 focus:ring-2 focus:ring-stone-200" type="number" formControlName="year" placeholder="Año" />
+                <input class="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2 text-sm outline-none transition focus:border-stone-400 focus:ring-2 focus:ring-stone-200 sm:col-span-2" type="text" formControlName="color" placeholder="Color" />
+                <select class="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2 text-sm outline-none transition focus:border-stone-400 focus:ring-2 focus:ring-stone-200 sm:col-span-2" formControlName="vehicle_type">
+                  <option value="">Tipo de vehículo</option>
+                  <option value="auto">Auto</option>
+                  <option value="motocicleta">Motocicleta</option>
+                  <option value="camion">Camión</option>
+                  <option value="bicicleta">Bicicleta</option>
+                </select>
+                <button class="rounded-2xl bg-stone-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-800 sm:col-span-2" type="submit">Registrar vehículo</button>
+              </form>
+            </article>
+
+            <article class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+              <h3 class="text-base font-semibold text-stone-900">Mis vehículos</h3>
+              <div class="mt-4 space-y-3">
+                <div class="rounded-xl border border-stone-200 bg-stone-50 p-4" *ngFor="let vehicle of clientVehicles">
+                  <p class="font-medium text-stone-900">{{ vehicle.brand }} {{ vehicle.model }}</p>
+                  <p class="mt-1 text-sm text-stone-600">Placa: {{ vehicle.plate }}</p>
+                </div>
+                <div class="rounded-xl border border-stone-200 bg-stone-50 p-4" *ngIf="!clientVehicles.length">
+                  <p class="text-sm text-stone-500">Sin vehículos registrados</p>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div *ngIf="isClient && panelView === 'client-incidents'" class="grid gap-6 lg:grid-cols-3">
+            <article class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm lg:col-span-2">
+              <h3 class="text-base font-semibold text-stone-900">Reportar emergencia</h3>
+              <form class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" [formGroup]="emergencyForm" (ngSubmit)="reportEmergency()">
+                <select class="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2 text-sm outline-none transition focus:border-stone-400 focus:ring-2 focus:ring-stone-200 sm:col-span-2" formControlName="vehicle_id">
+                  <option value="">Selecciona vehículo</option>
+                  <option *ngFor="let v of clientVehicles" [value]="v.id">{{ v.brand }} {{ v.model }} - {{ v.plate }}</option>
+                </select>
+                <select class="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2 text-sm outline-none transition focus:border-stone-400 focus:ring-2 focus:ring-stone-200" formControlName="priority_name">
+                  <option value="baja">Baja</option>
+                  <option value="media">Media</option>
+                  <option value="alta">Alta</option>
+                  <option value="critica">Crítica</option>
+                </select>
+                <input class="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2 text-sm outline-none transition focus:border-stone-400 focus:ring-2 focus:ring-stone-200" type="text" formControlName="manual_incident_type" placeholder="Tipo de incidente" />
+                <input class="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2 text-sm outline-none transition focus:border-stone-400 focus:ring-2 focus:ring-stone-200" type="number" formControlName="incident_latitude" placeholder="Latitud" step="0.000001" />
+                <input class="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2 text-sm outline-none transition focus:border-stone-400 focus:ring-2 focus:ring-stone-200" type="number" formControlName="incident_longitude" placeholder="Longitud" step="0.000001" />
+                <input class="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2 text-sm outline-none transition focus:border-stone-400 focus:ring-2 focus:ring-stone-200 sm:col-span-2" type="text" formControlName="address_text" placeholder="Dirección" />
+                <textarea class="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2 text-sm outline-none transition focus:border-stone-400 focus:ring-2 focus:ring-stone-200 sm:col-span-2" formControlName="description_text" placeholder="Descripción del problema" rows="2"></textarea>
+                <button class="rounded-2xl bg-stone-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-800 sm:col-span-2" type="submit">Reportar emergencia</button>
+              </form>
+            </article>
+
+            <article class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+              <h3 class="text-base font-semibold text-stone-900">Mis incidents</h3>
+              <div class="mt-4 space-y-3">
+                <div class="rounded-xl border border-stone-200 bg-stone-50 p-4 cursor-pointer transition hover:bg-stone-100" *ngFor="let incident of clientIncidents" (click)="selectIncident(incident)">
+                  <p class="font-medium text-stone-900">#{{ incident.id }}</p>
+                  <p class="mt-1 text-sm text-stone-600">{{ incident.status }} · {{ incident.priority }}</p>
+                  <p class="mt-1 text-xs text-stone-500">{{ incident.reported_at }}</p>
+                </div>
+                <div class="rounded-xl border border-stone-200 bg-stone-50 p-4" *ngIf="!clientIncidents.length">
+                  <p class="text-sm text-stone-500">Sin incidentes registrados</p>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div *ngIf="isClient && panelView === 'client-evidence'" class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+            <h3 class="text-base font-semibold text-stone-900">Adjuntar evidencia</h3>
+            <p *ngIf="!selectedIncident" class="mt-2 text-sm text-stone-500">Selecciona un incidente primero para agregar evidencia.</p>
+            <form *ngIf="selectedIncident" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" [formGroup]="evidenceForm" (ngSubmit)="addEvidence()">
+              <div class="sm:col-span-2">
+                <p class="text-sm font-medium text-stone-700">Incidente: #{{ selectedIncident.id }}</p>
+              </div>
+              <select class="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2 text-sm outline-none transition focus:border-stone-400 focus:ring-2 focus:ring-stone-200 sm:col-span-2" formControlName="evidence_type">
+                <option value="">Tipo de evidencia</option>
+                <option value="foto">Foto</option>
+                <option value="video">Video</option>
+                <option value="audio">Audio</option>
+                <option value="documento">Documento</option>
+              </select>
+              <input class="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2 text-sm outline-none transition focus:border-stone-400 focus:ring-2 focus:ring-stone-200 sm:col-span-2" type="url" formControlName="resource_url" placeholder="URL de recurso (foto, video, etc)" />
+              <input class="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2 text-sm outline-none transition focus:border-stone-400 focus:ring-2 focus:ring-stone-200" type="number" formControlName="visual_order" placeholder="Orden visual" />
+              <textarea class="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2 text-sm outline-none transition focus:border-stone-400 focus:ring-2 focus:ring-stone-200" formControlName="audio_transcription" placeholder="Transcripción de audio (opcional)" rows="2"></textarea>
+              <button class="rounded-2xl bg-stone-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-800 sm:col-span-2" type="submit">Adjuntar evidencia</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
