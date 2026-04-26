@@ -8,11 +8,13 @@ import {
   DailyMetric,
   EmergencyItem,
   IncidentDetail,
+  RequestFilters,
   WorkshopCatalog,
   WorkshopMetrics,
   WorkshopService,
 } from './core/services/workshop.service';
 import { ClientService } from './core/services/client.service';
+import { AdminAccountItem, AdminEventItem, AdminService, AdminWorkshopItem } from './core/services/admin.service';
 
 @Component({
   selector: 'app-root',
@@ -27,6 +29,7 @@ export class AppComponent implements OnInit {
   private readonly dashboardService = inject(DashboardService);
   private readonly workshopService = inject(WorkshopService);
   private readonly clientService = inject(ClientService);
+  private readonly adminService = inject(AdminService);
 
   workshopProfile: WorkshopProfile | null = null; 
   authInfo: AuthResponse | null = null;
@@ -36,6 +39,9 @@ export class AppComponent implements OnInit {
   catalog: WorkshopCatalog | null = null;
   dailyMetrics: DailyMetric[] = [];
   selectedIncident: IncidentDetail | null = null;
+  adminAccounts: AdminAccountItem[] = [];
+  adminWorkshops: AdminWorkshopItem[] = [];
+  adminEvents: AdminEventItem[] = [];
   clientVehicles: Array<{ id: number; plate: string; brand: string; model: string }> = [];
   clientIncidents: Array<{ id: number; status: string; priority: string; reported_at: string }> = [];
   feedback = '';
@@ -50,7 +56,7 @@ export class AppComponent implements OnInit {
   }
 
   get pendingRequests(): EmergencyItem[] {
-    return this.requests.filter((request) => request.status === 'pending').slice(0, 6);
+    return this.requests.filter((request) => request.status === 'pendiente').slice(0, 6);
   }
 
   get activeRequests(): EmergencyItem[] {
@@ -185,6 +191,15 @@ export class AppComponent implements OnInit {
     visual_order: [0, []],
   });
 
+  readonly requestFilterForm = this.fb.nonNullable.group({
+    search: [''],
+    status_name: [''],
+    priority_name: [''],
+    location: [''],
+    reported_from: [''],
+    reported_to: [''],
+  });
+
   ngOnInit(): void {
     const storedSession = this.authService.getStoredSession();
     if (!storedSession) {
@@ -279,8 +294,9 @@ export class AppComponent implements OnInit {
       this.feedback = 'Debes estar registrado como cliente.';
       return;
     }
+    const clientId = this.authInfo.profile_id ?? this.authInfo.user_id;
     const payload = {
-      owner_id: this.authInfo.user_id,
+      owner_id: clientId,
       ...this.vehicleForm.getRawValue(),
     };
     this.clientService.registerVehicle(payload).subscribe({
@@ -301,13 +317,14 @@ export class AppComponent implements OnInit {
       this.feedback = 'Completa todos los campos requeridos.';
       return;
     }
-    if (!this.authInfo?.user_id) {
+    const clientId = this.authInfo?.profile_id ?? this.authInfo?.user_id;
+    if (!clientId) {
       this.feedback = 'Debes estar registrado como cliente.';
       return;
     }
     const formValue = this.emergencyForm.getRawValue();
     const payload = {
-      client_id: this.authInfo.user_id,
+      client_id: clientId,
       vehicle_id: Number(formValue.vehicle_id),
       priority_name: formValue.priority_name,
       incident_latitude: Number(formValue.incident_latitude),
@@ -400,7 +417,7 @@ export class AppComponent implements OnInit {
       this.feedback = 'Primero registra un taller.';
       return;
     }
-    this.workshopService.getRequests(this.workshopProfile.id).subscribe({
+    this.workshopService.getRequests(this.workshopProfile.id, this.getRequestFilters()).subscribe({
       next: (requests) => {
         this.requests = requests;
         this.feedback = `Se cargaron ${requests.length} solicitudes.`;
@@ -409,6 +426,11 @@ export class AppComponent implements OnInit {
         this.feedback = error.error?.detail ?? 'No se pudieron cargar las solicitudes.';
       },
     });
+  }
+
+  clearRequestFilters() {
+    this.requestFilterForm.reset();
+    this.loadRequests();
   }
 
   loadWorkshopData(workshopId: number) {
@@ -478,6 +500,50 @@ export class AppComponent implements OnInit {
     });
   }
 
+  loadAdminData() {
+    if (!this.isAdmin) {
+      return;
+    }
+    this.adminService.listAccounts().subscribe({
+      next: (accounts) => (this.adminAccounts = accounts),
+      error: (error) => (this.feedback = error.error?.detail ?? 'No se pudieron cargar las cuentas.'),
+    });
+    this.adminService.listWorkshops().subscribe({
+      next: (workshops) => (this.adminWorkshops = workshops),
+      error: (error) => (this.feedback = error.error?.detail ?? 'No se pudieron cargar los talleres.'),
+    });
+    this.adminService.listEvents().subscribe({
+      next: (events) => (this.adminEvents = events),
+      error: (error) => (this.feedback = error.error?.detail ?? 'No se pudo cargar la trazabilidad.'),
+    });
+  }
+
+  toggleAccountStatus(account: AdminAccountItem) {
+    this.adminService
+      .updateAccountStatus(account.id, !account.is_active, account.is_active ? 'Desactivado desde panel admin' : 'Reactivado desde panel admin')
+      .subscribe({
+        next: () => {
+          this.feedback = account.is_active ? 'Cuenta desactivada.' : 'Cuenta reactivada.';
+          this.loadAdminData();
+          this.loadDashboardForCurrentRole(this.authInfo!);
+        },
+        error: (error) => (this.feedback = error.error?.detail ?? 'No se pudo actualizar la cuenta.'),
+      });
+  }
+
+  setWorkshopApproval(workshop: AdminWorkshopItem, approved: boolean) {
+    this.adminService
+      .updateWorkshopApproval(workshop.id, approved, approved ? 'Aprobado desde panel admin' : 'Marcado como pendiente desde panel admin')
+      .subscribe({
+        next: () => {
+          this.feedback = approved ? 'Taller aprobado.' : 'Taller marcado como pendiente.';
+          this.loadAdminData();
+          this.loadDashboardForCurrentRole(this.authInfo!);
+        },
+        error: (error) => (this.feedback = error.error?.detail ?? 'No se pudo actualizar el taller.'),
+      });
+  }
+
   logout() {
     this.authService.logout().subscribe({
       next: () => this.resetSessionState('Sesion cerrada.'),
@@ -529,6 +595,10 @@ export class AppComponent implements OnInit {
     }
   }
 
+  private getRequestFilters(): RequestFilters {
+    return this.requestFilterForm.getRawValue();
+  }
+
   private loadDashboardForCurrentRole(session: AuthResponse, fallbackWorkshopId?: number) {
     this.dashboardBootstrap = null;
     this.workshopProfile = null;
@@ -537,6 +607,9 @@ export class AppComponent implements OnInit {
     this.dailyMetrics = [];
     this.requests = [];
     this.selectedIncident = null;
+      this.adminAccounts = [];
+      this.adminWorkshops = [];
+      this.adminEvents = [];
     this.sidebarCollapsed = false;
     if (session.role === 'propietario_taller') {
       const workshopId = session.workshop_id ?? fallbackWorkshopId;
@@ -567,6 +640,7 @@ export class AppComponent implements OnInit {
           this.panelView = 'worker-overview';
         } else if (bootstrap.role === 'admin') {
           this.panelView = 'admin-overview';
+          this.loadAdminData();
         } else if (bootstrap.role === 'cliente') {
           this.panelView = 'client-overview';
         }

@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 
 import { apiConfig } from '../config/api.config';
 import { WorkshopProfile } from './auth.service';
@@ -34,6 +34,15 @@ export interface EmergencyItem {
   evidence_count: number;
 }
 
+export interface RequestFilters {
+  status_name?: string | null;
+  priority_name?: string | null;
+  location?: string | null;
+  search?: string | null;
+  reported_from?: string | null;
+  reported_to?: string | null;
+}
+
 export interface WorkshopMetrics {
   active_incidents: number;
   pending_incidents: number;
@@ -61,6 +70,9 @@ export interface WorkerItem {
   main_specialty: string | null;
   operational_status: string | null;
   is_available: boolean;
+  current_latitude: number | null;
+  current_longitude: number | null;
+  last_location_at: string | null;
   average_rating: number;
 }
 
@@ -143,8 +155,14 @@ export class WorkshopService {
     return this.http.patch<WorkshopProfile>(`${apiConfig.baseUrl}/workshops/${workshopId}/availability`, payload);
   }
 
-  getRequests(workshopId: number) {
-    return this.http.get<EmergencyItem[]>(`${apiConfig.baseUrl}/workshops/${workshopId}/requests`);
+  getRequests(workshopId: number, filters: RequestFilters = {}) {
+    let params = new HttpParams();
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== null && value !== undefined && String(value).trim() !== '') {
+        params = params.set(key, String(value).trim());
+      }
+    });
+    return this.http.get<EmergencyItem[]>(`${apiConfig.baseUrl}/workshops/${workshopId}/requests`, { params });
   }
 
   getDashboard(workshopId: number) {
