@@ -76,6 +76,17 @@ export interface WorkerItem {
   average_rating: number;
 }
 
+export interface WorkerCreatePayload {
+  first_name: string;
+  last_name: string;
+  national_id: string;
+  email: string;
+  phone?: string | null;
+  password: string;
+  branch_id?: number | null;
+  main_specialty?: string | null;
+}
+
 export interface WorkshopCatalog {
   specialties: string[];
   workers: WorkerItem[];
@@ -171,6 +182,10 @@ export class WorkshopService {
 
   getCatalog(workshopId: number) {
     return this.http.get<WorkshopCatalog>(`${apiConfig.baseUrl}/workshops/${workshopId}/catalog`);
+  }
+
+  createWorker(workshopId: number, payload: WorkerCreatePayload) {
+    return this.http.post<WorkerItem>(`${apiConfig.baseUrl}/workshops/${workshopId}/workers`, payload);
   }
 
   getDailyMetrics() {

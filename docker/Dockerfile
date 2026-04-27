@@ -1,5 +1,7 @@
 # Build stage
-FROM node:18-alpine AS builder
+# Node 20 is required by @tailwindcss/oxide (Tailwind v4+). We use a glibc-based
+# image to avoid musl native-binding issues seen on Alpine.
+FROM node:20-bookworm-slim AS builder
 
 WORKDIR /app
 
@@ -29,8 +31,12 @@ FROM nginx:alpine
 # Instalar curl para healthcheck
 RUN apk add --no-cache curl
 
+# Limpiar el contenido por defecto de Nginx (evita "Welcome to nginx")
+RUN rm -rf /usr/share/nginx/html/*
+
 # Copiar archivos built desde builder
-COPY --from=builder /app/dist/asistencia-vehicular-web /usr/share/nginx/html
+# Angular (@angular/build:application) deja el build en /dist/<app>/browser
+COPY --from=builder /app/dist/asistencia-vehicular-web/browser /usr/share/nginx/html
 
 # Copiar configuración Nginx
 COPY nginx-conf/nginx.conf /etc/nginx/nginx.conf

@@ -11,6 +11,7 @@ import {
   RequestFilters,
   WorkshopCatalog,
   WorkshopMetrics,
+  WorkerCreatePayload,
   WorkshopService,
 } from './core/services/workshop.service';
 import { ClientService } from './core/services/client.service';
@@ -164,6 +165,17 @@ export class AppComponent implements OnInit {
     max_concurrent_capacity: [3, [Validators.required, Validators.min(1)]],
   });
 
+  readonly workerCreateForm = this.fb.nonNullable.group({
+    first_name: ['', [Validators.required]],
+    last_name: ['', [Validators.required]],
+    national_id: ['', [Validators.required, Validators.minLength(4)]],
+    email: ['', [Validators.required, Validators.email]],
+    phone: [''],
+    password: ['', [Validators.required, Validators.minLength(6)]],
+    branch_id: [''],
+    main_specialty: [''],
+  });
+
   readonly vehicleForm = this.fb.nonNullable.group({
     plate: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(20)]],
     brand: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
@@ -221,10 +233,7 @@ export class AppComponent implements OnInit {
       this.feedback = 'Completa todos los campos del registro del taller.';
       return;
     }
-    const credentials = {
-      email: this.registerForm.controls.email.getRawValue(),
-      password: this.registerForm.controls.password.getRawValue(),
-    };
+    const email = this.registerForm.controls.email.getRawValue();
     this.authService.registerWorkshop(this.registerForm.getRawValue()).subscribe({
       next: (profile) => {
         this.workshopProfile = profile;
@@ -232,20 +241,11 @@ export class AppComponent implements OnInit {
           is_available: profile.is_available,
           max_concurrent_capacity: profile.max_concurrent_capacity,
         });
-        this.authService.login(credentials).subscribe({
-          next: (auth) => {
-            this.authInfo = auth;
-            this.screen = 'dashboard';
-            this.feedback = `Taller registrado con ID ${profile.id}. Bienvenido al panel.`;
-            this.panelView = 'overview';
-            this.loadDashboardForCurrentRole(auth, profile.id);
-          },
-          error: () => {
-            this.screen = 'auth';
-            this.authView = 'login';
-            this.feedback = `Taller registrado con ID ${profile.id}. Ahora inicia sesion para continuar.`;
-          },
-        });
+        this.screen = 'auth';
+        this.authView = 'login';
+        this.registerType = 'workshop';
+        this.loginForm.patchValue({ email });
+        this.feedback = `Taller registrado con ID ${profile.id}. Ahora inicia sesión para continuar.`;
       },
       error: (error) => {
         this.feedback = error.error?.detail ?? 'No se pudo registrar el taller.';
@@ -258,26 +258,14 @@ export class AppComponent implements OnInit {
       this.feedback = 'Completa todos los campos requeridos.';
       return;
     }
-    const credentials = {
-      email: this.clientRegisterForm.controls.email.getRawValue(),
-      password: this.clientRegisterForm.controls.password.getRawValue(),
-    };
+    const email = this.clientRegisterForm.controls.email.getRawValue();
     this.authService.registerClient(this.clientRegisterForm.getRawValue()).subscribe({
       next: () => {
-        this.authService.login(credentials).subscribe({
-          next: (auth) => {
-            this.authInfo = auth;
-            this.screen = 'dashboard';
-            this.feedback = 'Cliente registrado con éxito. Bienvenido al panel.';
-            this.panelView = 'overview';
-            this.loadDashboardForCurrentRole(auth);
-          },
-          error: () => {
-            this.screen = 'auth';
-            this.authView = 'login';
-            this.feedback = 'Cliente registrado. Ahora inicia sesión para continuar.';
-          },
-        });
+        this.screen = 'auth';
+        this.authView = 'login';
+        this.registerType = 'client';
+        this.loginForm.patchValue({ email });
+        this.feedback = 'Cliente registrado con éxito. Ahora inicia sesión para continuar.';
       },
       error: (error) => {
         this.feedback = error.error?.detail ?? 'No se pudo registrar el cliente.';
@@ -593,6 +581,47 @@ export class AppComponent implements OnInit {
     if (view === 'requests' && this.requests.length === 0) {
       this.loadRequests();
     }
+    if (view === 'team' && this.workshopProfile && !this.catalog) {
+      this.workshopService.getCatalog(this.workshopProfile.id).subscribe((data) => (this.catalog = data));
+    }
+  }
+
+  createWorker() {
+    if (!this.canAccessDashboard || !this.isWorkshopOwner) {
+      this.feedback = 'No tienes permisos para registrar trabajadores.';
+      return;
+    }
+    if (!this.workshopProfile) {
+      this.feedback = 'Primero registra un taller.';
+      return;
+    }
+    if (this.workerCreateForm.invalid) {
+      this.feedback = 'Completa los campos requeridos del trabajador.';
+      return;
+    }
+
+    const raw = this.workerCreateForm.getRawValue();
+    const payload: WorkerCreatePayload = {
+      first_name: raw.first_name,
+      last_name: raw.last_name,
+      national_id: raw.national_id,
+      email: raw.email,
+      phone: raw.phone ? raw.phone : null,
+      password: raw.password,
+      branch_id: raw.branch_id ? Number(raw.branch_id) : null,
+      main_specialty: raw.main_specialty ? raw.main_specialty : null,
+    };
+
+    this.workshopService.createWorker(this.workshopProfile.id, payload).subscribe({
+      next: (worker) => {
+        this.feedback = `Trabajador ${worker.first_name} ${worker.last_name} registrado con éxito.`;
+        this.workerCreateForm.reset();
+        this.workshopService.getCatalog(this.workshopProfile!.id).subscribe((data) => (this.catalog = data));
+      },
+      error: (error) => {
+        this.feedback = error.error?.detail ?? 'No se pudo registrar el trabajador.';
+      },
+    });
   }
 
   private getRequestFilters(): RequestFilters {
